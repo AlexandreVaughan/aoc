@@ -1,9 +1,59 @@
 import solution
+import pytest
 
-def test_example_part1():
-    data = [1, 2, 3]
-    assert solution.solve_part1(data) == 6
+@pytest.fixture
+def safe():
+    return solution.Safe()
 
-def test_example_part2():
-    data = [1, 2, 3]
-    assert solution.solve_part2(data) is None
+def test_init_safe(safe):
+    assert safe.dial() == 50
+
+def test_turn_left_simple(safe):
+    safe.turn_left(10)
+    assert safe.dial() == 40
+
+def test_turn_left_complex(safe):
+    safe.turn_left(68)
+    assert safe.dial() == 82
+
+def test_turn_left_very_complex(safe):
+    safe.turn_left(340)
+    assert safe.dial() == 10
+
+
+def test_turn_right_simple(safe):
+    safe.turn_right(10)
+    assert safe.dial() == 60
+
+def test_turn_right_very_complex(safe):
+    safe.turn_right(340)
+    assert safe.dial() == 90
+
+
+def test_turn_left_right_complex(safe):
+    safe.turn_left(68)
+    safe.turn_left(30)
+    safe.turn_right(48)
+    assert safe.dial() == 0
+
+def test_execute_operation(safe):
+    safe.execute("L68")
+    safe.execute("L30")
+    safe.execute("R48")
+    assert safe.dial() == 0
+
+def test_count_null_dials(safe):
+    operations = [  "L68",
+                    "L30",
+                    "R48",
+                    "L5",
+                    "R60",
+                    "L55",
+                    "L1",
+                    "L99",
+                    "R14",
+                    "L82"]
+    for op in operations:
+        safe.execute(op)
+    assert safe.dial() == 32
+    assert safe.null_dial_count() == 3
