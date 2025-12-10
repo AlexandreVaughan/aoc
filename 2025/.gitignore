@@ -1,0 +1,17 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.env
+.venv/
+
+# IDE/editor settings
+.vscode/
+.idea/
+
+# macOS files
+.DS_Store
+
+# pytest cache
+.pytest_cache/
