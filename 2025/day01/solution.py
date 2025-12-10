@@ -3,23 +3,28 @@ class Safe:
     def __init__(self):
         self.m_dial_position = 50
         self.m_null_dial_count = 0
+        self.m_null_dial_hits = 0
 
     def turn_left(self, ticks):
+        wasZero = (self.m_dial_position == 0)
         self.m_dial_position = self.m_dial_position - ticks
         while self.m_dial_position < 0:
             self.m_dial_position += 100
+            self.m_null_dial_hits +=  0 if wasZero and self.m_dial_position != 0 else 1
         self._update_null_dial_count()
 
     def turn_right(self, ticks):
         self.m_dial_position = self.m_dial_position + ticks
-        while self.m_dial_position >= 100:
-            self.m_dial_position -= 100
+        while self.m_dial_position > 99 :
+            self.m_dial_position -= 100     
+            self.m_null_dial_hits +=  1 if self.m_dial_position != 0 else 0
+            
         self._update_null_dial_count()
 
     def _update_null_dial_count(self):
         if self.m_dial_position == 0:
             self.m_null_dial_count += 1
-
+    
     def dial(self):
         return self.m_dial_position
     
@@ -33,6 +38,9 @@ class Safe:
 
     def null_dial_count(self):
         return self.m_null_dial_count
+    
+    def null_dial_hits(self):
+        return self.m_null_dial_hits
     
 
 def process_file_line_by_line(file_path, operation):
@@ -53,11 +61,17 @@ def process_file_line_by_line(file_path, operation):
         print(f"An error occurred: {e}")
 
 
+
+
 def main():    
     safe = Safe()
     process_file_line_by_line('day01/input.txt', safe.execute)
     print(f"Final dial position: {safe.dial()}")
     print(f"Number of times dial hit zero: {safe.null_dial_count()}")
+    print(f"Number of times dial crossed zero: {safe.null_dial_hits()}")
+    print(f"Total zero hits (count + crosses): {safe.null_dial_count() + safe.null_dial_hits()}")
+
+
 
 if __name__ == "__main__":
     main()

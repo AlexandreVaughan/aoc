@@ -57,3 +57,33 @@ def test_count_null_dials(safe):
         safe.execute(op)
     assert safe.dial() == 32
     assert safe.null_dial_count() == 3
+
+def test_count_null_dial_hits_operations(safe):
+    operations = [  "L68",
+                    "L30",
+                    "R48",
+                    "L5",
+                    "R60",
+                    "L55",
+                    "L1",
+                    "L99",
+                    "R14",
+                    "L82"]
+    for op in operations:
+        safe.execute(op)
+    assert safe.dial() == 32
+    assert safe.null_dial_hits()+safe.null_dial_count() == 6
+
+def test_count_null_dial_hits(safe):
+    safe.turn_left(68)
+    assert safe.null_dial_hits() == 1
+    safe = solution.Safe()
+    safe.turn_left(340)
+    assert safe.null_dial_hits() == 3
+    safe = solution.Safe()
+    safe.turn_right(60)
+    assert safe.null_dial_hits() == 1
+    safe = solution.Safe()
+    safe.turn_right(1000)
+    assert safe.null_dial_hits() == 10
+    
