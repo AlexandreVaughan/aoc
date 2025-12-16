@@ -1,18 +1,33 @@
 
+MAX_LEVEL = 12
+
 def calculate_joltage(batteries):
     """Calculate the total joltage of a list of batteries."""
-    max_val_1 = 0; 
+    max_vals= [0]*MAX_LEVEL
     current_joltage = 0;
-    for i in range(len(batteries)):
-        if batteries[i] <= max_val_1:
+
+    return _calculate_joltage(batteries, max_vals, current_joltage, - 1, 0)
+
+
+def _calculate_joltage(batteries, max_vals, current_joltage, index_offset,level):
+    for j in range(index_offset+1,len(batteries)):
+        if batteries[j] <= max_vals[level]:
             continue
-        max_val_1 = batteries[i]
-        max_val_2 = 0;
-        for j in range(i+1,len(batteries)):
-            if batteries[j] <= max_val_2:
-                continue
-            max_val_2 = batteries[j]
-            current_joltage = max(current_joltage,max_val_1 * 10 + max_val_2)
+        max_vals[level] = batteries[j]
+        for i in range(level+1,MAX_LEVEL):
+            max_vals[i]=0
+        if level + 1 < MAX_LEVEL:
+            current_joltage = _calculate_joltage(batteries, max_vals, current_joltage, j, level + 1)
+        else:
+            current_joltage = _update_current_joltage(max_vals, current_joltage)
+    return current_joltage
+
+def _update_current_joltage(max_vals, current_joltage):
+    sum_joltage = 0
+    len_max_vals = len(max_vals)
+    for i in range(len_max_vals):
+        sum_joltage += max_vals[i]*(10**(len_max_vals - i - 1))
+    current_joltage = max(current_joltage,sum_joltage)
     return current_joltage
 
 
