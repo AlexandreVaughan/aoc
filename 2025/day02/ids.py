@@ -1,3 +1,10 @@
+
+
+def chunks(lst, n):
+    """Yield successive n-sized chunks from lst."""
+    for i in range(0, len(lst), n):
+        yield lst[i:i + n]
+
 def sum_invalid_ids(id_range_str):
     min_id, max_id = map(int, id_range_str.split("-"))
     return sum_invalid_id_range(min_id, max_id)
@@ -16,12 +23,18 @@ def is_invalid_id(id_number ):
     number_seq = list(map(int, str(id_number)))
     len_seq = len(number_seq)
     semi_len = len_seq // 2
-    if len_seq % 2 != 0:
-        return False
-    for i in range(0, semi_len):
-        if number_seq[i] != number_seq[semi_len + i]:
-            return False
-    return True
+
+    for batch_size in range(1, semi_len + 1):
+        previous_batch = []
+        batch_found = True
+        for batch in chunks(number_seq, batch_size):
+            if previous_batch != [] and  batch != previous_batch:
+                batch_found = False
+                break
+            previous_batch = batch
+        if batch_found:
+            return True
+    return False
 
 
 def process_input_file(file_path, operation):
