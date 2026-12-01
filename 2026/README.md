@@ -17,12 +17,16 @@ lake build
 lake exe aoc2026
 ```
 
-The executable prints `Example total: 6`. `lake build` also checks the examples
-and proof in `Aoc2026/Example.lean`; a failed `#guard` or proof fails the build.
+The executable reads `Aoc2026/day1.txt` relative to the `2026` folder and prints
+the Day 1 score and reversed score. Put one non-negative integer ID on each line. Blank lines are
+ignored; invalid IDs and inputs with fewer than three distinct IDs are errors.
+
+`lake build` also checks the examples and proofs in the imported modules; a
+failed `#guard` or proof fails the build.
 
 ## Adding a puzzle
 
-Create a module such as `Aoc2026/Day01.lean` and import it from `Aoc2026.lean`.
+Create a module such as `Aoc2026/Day02.lean` and import it from `Aoc2026.lean`.
 Put pure puzzle-solving functions and sample checks (`#guard`) in that module,
 alongside any theorems you want to prove. Update `Main.lean` to run a solution
 and read its input as needed. Keep puzzle input in a separate file rather than
