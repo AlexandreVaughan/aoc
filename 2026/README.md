@@ -18,7 +18,8 @@ lake exe aoc2026
 ```
 
 The executable reads `Aoc2026/day1.txt` and `Aoc2026/day2.txt` relative to the
-`2026` folder. It prints both Day 1 scores followed by the Day 2 distance.
+`2026` folder. It prints both Day 1 scores followed by the original and
+rearranged Day 2 distances.
 Day 1 expects one non-negative integer ID per line; blank lines are ignored.
 Invalid IDs, fewer than three distinct IDs, or invalid Day 2 waypoint letters
 are errors.

@@ -20,6 +20,7 @@ def main : IO UInt32 := do
         return 1
       | .ok program =>
         IO.println s!"Day 2 distance: {Aoc2026.Day02.totalDistance program}"
+        IO.println s!"Day 2 rearranged distance: {Aoc2026.Day02.totalDistance (Aoc2026.Day02.rearrange program)}"
         return 0
     | _ =>
       IO.eprintln "Day 1 requires at least three distinct IDs."
