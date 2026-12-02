@@ -12,7 +12,15 @@ def main : IO UInt32 := do
     | (some result, some reversedResult) =>
       IO.println s!"Day 1 score: {result}"
       IO.println s!"Day 1 reversed score: {reversedResult}"
-      return 0
+      let day2Path : System.FilePath := System.FilePath.mk "Aoc2026" / "day2.txt"
+      let day2Input ← IO.FS.readFile day2Path
+      match Aoc2026.Day02.parseProgram day2Input with
+      | .error message =>
+        IO.eprintln s!"Day 2: {message}"
+        return 1
+      | .ok program =>
+        IO.println s!"Day 2 distance: {Aoc2026.Day02.totalDistance program}"
+        return 0
     | _ =>
       IO.eprintln "Day 1 requires at least three distinct IDs."
       return 1

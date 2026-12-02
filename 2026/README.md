@@ -17,16 +17,18 @@ lake build
 lake exe aoc2026
 ```
 
-The executable reads `Aoc2026/day1.txt` relative to the `2026` folder and prints
-the Day 1 score and reversed score. Put one non-negative integer ID on each line. Blank lines are
-ignored; invalid IDs and inputs with fewer than three distinct IDs are errors.
+The executable reads `Aoc2026/day1.txt` and `Aoc2026/day2.txt` relative to the
+`2026` folder. It prints both Day 1 scores followed by the Day 2 distance.
+Day 1 expects one non-negative integer ID per line; blank lines are ignored.
+Invalid IDs, fewer than three distinct IDs, or invalid Day 2 waypoint letters
+are errors.
 
 `lake build` also checks the examples and proofs in the imported modules; a
 failed `#guard` or proof fails the build.
 
 ## Adding a puzzle
 
-Create a module such as `Aoc2026/Day02.lean` and import it from `Aoc2026.lean`.
+Create a module such as `Aoc2026/Day03.lean` and import it from `Aoc2026.lean`.
 Put pure puzzle-solving functions and sample checks (`#guard`) in that module,
 alongside any theorems you want to prove. Update `Main.lean` to run a solution
 and read its input as needed. Keep puzzle input in a separate file rather than
