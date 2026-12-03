@@ -21,7 +21,15 @@ def main : IO UInt32 := do
       | .ok program =>
         IO.println s!"Day 2 distance: {Aoc2026.Day02.totalDistance program}"
         IO.println s!"Day 2 rearranged distance: {Aoc2026.Day02.totalDistance (Aoc2026.Day02.rearrange program)}"
-        return 0
+        let day3Path : System.FilePath := System.FilePath.mk "Aoc2026" / "day3.txt"
+        let day3Input ← IO.FS.readFile day3Path
+        match Aoc2026.Day03.parseGrid day3Input with
+        | .error message =>
+          IO.eprintln s!"Day 3: {message}"
+          return 1
+        | .ok grid =>
+          IO.println s!"Day 3 squares: {Aoc2026.Day03.countSquares grid}"
+          return 0
     | _ =>
       IO.eprintln "Day 1 requires at least three distinct IDs."
       return 1
