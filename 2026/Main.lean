@@ -29,6 +29,7 @@ def main : IO UInt32 := do
           return 1
         | .ok grid =>
           IO.println s!"Day 3 squares: {Aoc2026.Day03.countSquares grid}"
+          IO.println s!"Day 3 rotated squares: {Aoc2026.Day03.countRotatedSquares grid}"
           return 0
     | _ =>
       IO.eprintln "Day 1 requires at least three distinct IDs."

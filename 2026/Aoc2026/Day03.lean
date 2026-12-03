@@ -48,6 +48,45 @@ def countSquares (grid : Grid) : Nat :=
   (grid.toList.mapIdx fun row cells =>
     ((List.range cells.size).map fun col => countSquaresAt grid row col).sum).sum
 
+/-! ## Part 2: rotated squares
+
+A square is described by a starting corner `P = (row, col)` and a side vector
+`v` going `b` rows down and `a` columns right. Turning `v` by 90° gives
+`w` = `a` rows down and `b` columns left. The four corners are then
+`P`, `P + v`, `P + v + w` and `P + w`.
+
+Every square has four sides, but exactly one of them has `a > 0` and `b ≥ 0`,
+so requiring that makes each square count exactly once. With `b = 0` this is
+the grid-aligned `hasSquare` from part 1.
+-/
+
+/-- Like `hasTree`, but accepts `Int` coordinates: anything negative is off the map. -/
+def hasTreeInt (grid : Grid) (row col : Int) : Bool :=
+  row ≥ 0 && col ≥ 0 && hasTree grid row.toNat col.toNat
+
+def hasRotatedSquare (grid : Grid) (row col a b : Int) : Bool :=
+  a > 0 && b ≥ 0 &&
+    hasTreeInt grid row col &&
+    hasTreeInt grid (row + b) (col + a) &&
+    hasTreeInt grid (row + b + a) (col + a - b) &&
+    hasTreeInt grid (row + a) (col - b)
+
+/-- The positions of all trees, as `Int` coordinates for vector arithmetic. -/
+def treePositions (grid : Grid) : List (Int × Int) :=
+  (grid.toList.mapIdx fun row cells =>
+    (List.range cells.size).filterMap fun (col : Nat) =>
+      if cells[col]? == some true then some ((row : Int), (col : Int)) else none).flatten
+
+/-- Count rotated squares by trying every tree `Q` as the end of the first side
+`P → Q`. This is faster than trying every `(a, b)` because the map is sparse. -/
+def countRotatedSquaresAt (grid : Grid) (trees : List (Int × Int)) (row col : Int) : Nat :=
+  trees.countP fun (qRow, qCol) =>
+    hasRotatedSquare grid row col (qCol - col) (qRow - row)
+
+def countRotatedSquares (grid : Grid) : Nat :=
+  let trees := treePositions grid
+  (trees.map fun (row, col) => countRotatedSquaresAt grid trees row col).sum
+
 private def sampleGrid : Grid :=
   #[#[true, false, true],
     #[false, false, false],
@@ -105,5 +144,31 @@ private def sampleGrid : Grid :=
     #[false, false, false, false, false],
     #[true, false, true, false, true]] == 5
 #guard countSquares (Array.replicate 5 (Array.replicate 5 true)) == 30
+
+-- With `b = 0`, a rotated square is just a grid-aligned one.
+#guard (List.range 3).all fun row => (List.range 3).all fun col =>
+  (List.range 4).all fun side =>
+    hasSquare sampleGrid row col side == hasRotatedSquare sampleGrid row col side 0
+
+#guard !hasTreeInt sampleGrid (-1) 0
+#guard hasRotatedSquare sampleGrid 0 0 2 0
+#guard !hasRotatedSquare sampleGrid 0 2 0 2
+#guard treePositions sampleGrid == [(0, 0), (0, 2), (2, 0), (2, 2)]
+
+private def rotatedExample (input : String) (expected : Nat) : Bool :=
+  match parseGrid input with
+  | .ok grid => countRotatedSquares grid == expected
+  | .error _ => false
+
+#guard rotatedExample "#...#\n.....\n.....\n.....\n#...#" 1
+#guard rotatedExample ".#...\n....#\n.....\n#....\n...#." 1
+#guard rotatedExample "..#..\n.....\n#...#\n.....\n..#.." 1
+#guard rotatedExample "....#..\n.......\n#......\n.......\n......#\n.......\n..#...." 1
+#guard rotatedExample
+  "#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#" 6
+#guard rotatedExample
+  "..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#.." 6
+#guard rotatedExample "#.###\n.##.#\n##.##\n.#.#.\n.##.#" 5
+#guard countRotatedSquares (Array.replicate 7 (Array.replicate 7 true)) == 196
 
 end Aoc2026.Day03
