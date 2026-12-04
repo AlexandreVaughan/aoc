@@ -40,7 +40,18 @@ def main : IO UInt32 := do
             match Aoc2026.Day04.totalInstructions barcodes with
             | some total =>
               IO.println s!"Day 4 instructions: {total}"
-              return 0
+              match Aoc2026.Day04.parseCombinedBarcode day4Input with
+              | .error message =>
+                IO.eprintln s!"Day 4 combined barcode: {message}"
+                return 1
+              | .ok barcode =>
+                match Aoc2026.Day04.findShortestSequence barcode with
+                | some sequence =>
+                  IO.println s!"Day 4 combined barcode instructions: {sequence.size}"
+                  return 0
+                | none =>
+                  IO.eprintln "Day 4: Could not find a sequence for the combined barcode."
+                  return 1
             | none =>
               IO.eprintln "Day 4: Could not find a sequence for a barcode."
               return 1

@@ -20,13 +20,15 @@ lake exe aoc2026
 The executable reads `Aoc2026/day1.txt`, `Aoc2026/day2.txt`,
 `Aoc2026/day3.txt`, and `Aoc2026/day4.txt` relative to the `2026` folder. It
 prints both Day 1 scores, the original and rearranged Day 2 distances, the
-Day 3 square counts, and the Day 4 instruction total.
+Day 3 square counts, and the Day 4 instruction totals for separate barcodes
+and for the combined barcode.
 Day 1 expects one non-negative integer ID per line; blank lines are ignored.
 Invalid IDs, fewer than three distinct IDs, or invalid Day 2 waypoint letters
 are errors. Day 3 expects equally wide rows of `#` and `.` characters; invalid
 characters or uneven row widths are errors. Day 4 expects one barcode per line
 using `r`, `o`, `y`, `g`, `b`, `v`, and `?`; blank lines are ignored and
 invalid characters are errors.
+For Day 4 part 2, the line breaks are removed to make one barcode.
 
 `lake build` also checks the examples and proofs in the imported modules; a
 failed `#guard` or proof fails the build.

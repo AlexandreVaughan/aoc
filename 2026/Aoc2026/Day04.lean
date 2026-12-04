@@ -84,6 +84,10 @@ def totalInstructions (barcodes : List Barcode) : Option Nat := do
 #guard match parseCombinedBarcode "r\nx" with
   | .error message => message == "Invalid barcode character: 'x'"
   | .ok _ => false
+#guard match parseCombinedBarcode
+    "rro??\n?g\n?g???\n??r?????\n??g?\n??\nyy?v?o\n???v\nb?g??\n?y??v?or\n????r?o\n??\n?????\n?r??v?r" with
+  | .ok barcode => (findShortestSequence barcode).map Array.size == some 16
+  | .error _ => false
 
 #guard findSequence #[none, some .red, some .violet] 1 == none
 #guard findSequence #[none, some .red, some .violet] 2 == some #[.violet, .red]
