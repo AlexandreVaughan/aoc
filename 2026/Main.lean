@@ -30,7 +30,20 @@ def main : IO UInt32 := do
         | .ok grid =>
           IO.println s!"Day 3 squares: {Aoc2026.Day03.countSquares grid}"
           IO.println s!"Day 3 rotated squares: {Aoc2026.Day03.countRotatedSquares grid}"
-          return 0
+          let day4Path : System.FilePath := System.FilePath.mk "Aoc2026" / "day4.txt"
+          let day4Input ← IO.FS.readFile day4Path
+          match Aoc2026.Day04.parseBarcodes day4Input with
+          | .error message =>
+            IO.eprintln s!"Day 4: {message}"
+            return 1
+          | .ok barcodes =>
+            match Aoc2026.Day04.totalInstructions barcodes with
+            | some total =>
+              IO.println s!"Day 4 instructions: {total}"
+              return 0
+            | none =>
+              IO.eprintln "Day 4: Could not find a sequence for a barcode."
+              return 1
     | _ =>
       IO.eprintln "Day 1 requires at least three distinct IDs."
       return 1
