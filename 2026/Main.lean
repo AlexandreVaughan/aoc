@@ -48,7 +48,20 @@ def main : IO UInt32 := do
                 match Aoc2026.Day04.findShortestSequence barcode with
                 | some sequence =>
                   IO.println s!"Day 4 combined barcode instructions: {sequence.size}"
-                  return 0
+                  let day5Path : System.FilePath := System.FilePath.mk "Aoc2026" / "day5.txt"
+                  let day5Input ← IO.FS.readFile day5Path
+                  match Aoc2026.Day05.parseOperations day5Input with
+                  | .error message =>
+                    IO.eprintln s!"Day 5: {message}"
+                    return 1
+                  | .ok buttons =>
+                    match Aoc2026.Day05.sumReachable buttons with
+                    | .error message =>
+                      IO.eprintln s!"Day 5: {message}"
+                      return 1
+                    | .ok total =>
+                      IO.println s!"Day 5 reachable sum: {total}"
+                      return 0
                 | none =>
                   IO.eprintln "Day 4: Could not find a sequence for the combined barcode."
                   return 1
