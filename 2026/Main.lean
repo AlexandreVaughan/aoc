@@ -61,7 +61,13 @@ def main : IO UInt32 := do
                       return 1
                     | .ok total =>
                       IO.println s!"Day 5 reachable sum: {total}"
-                      return 0
+                      match Aoc2026.Day05.sumAllReachable buttons with
+                      | .error message =>
+                        IO.eprintln s!"Day 5 part 2: {message}"
+                        return 1
+                      | .ok limitedTotal =>
+                        IO.println s!"Day 5 four-digit reachable sum: {limitedTotal}"
+                        return 0
                 | none =>
                   IO.eprintln "Day 4: Could not find a sequence for the combined barcode."
                   return 1

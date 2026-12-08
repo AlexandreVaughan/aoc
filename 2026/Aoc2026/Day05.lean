@@ -104,6 +104,70 @@ def applyOperation (state : Nat) (operation : Operation) : Except String Nat :=
 def runSequence (operations : OperationList) : Except String Nat :=
   operations.foldlM applyOperation 0
 
+/-- Part 2: a press that would exceed four digits leaves the display unchanged. -/
+def applyLimitedOperation (state : Nat) (operation : Operation) : Except String Nat := do
+  let next ← applyOperation state operation
+  pure (if next <= 9999 then next else state)
+
+def runLimitedSequence (operations : OperationList) : Except String Nat :=
+  operations.foldlM applyLimitedOperation 0
+
+/-- Sum distinct four-digit display values reachable with any number of presses. -/
+def sumAllReachable (buttons : OperationList) : Except String Nat := do
+  let mut visited := (Array.replicate 10000 false).set! 0 true
+  let mut pending := [0]
+  let mut total := 0
+  -- Each value is queued only once, so at most 10,000 states need exploring.
+  for _ in [:10000] do
+    match pending with
+    | [] => return total
+    | state :: rest =>
+      pending := rest
+      for button in buttons do
+        let next ← applyLimitedOperation state button
+        -- Starting at zero and rejecting overflow keeps every index below 10,000.
+        if !visited[next]! then
+          visited := visited.set! next true
+          pending := next :: pending
+          -- Count a value when first discovered, not each time it is reached.
+          total := total + next
+  return total
+
+#guard match sumAllReachable exampleButtons with
+  | .ok total => total == 35332647
+  | .error _ => false
+#guard match sumAllReachable [] with
+  | .ok total => total == 0
+  | .error _ => false
+#guard match sumAllReachable [.append 1, .append 1, .backspace] with
+  | .ok total => total == 1234
+  | .error _ => false
+#guard match sumAllReachable [.divide 0] with
+  | .error message => message == "Cannot divide the microwave display by zero."
+  | .ok _ => false
+
+#guard match applyLimitedOperation 4096 (.multiply 2) with
+  | .ok value => value == 8192
+  | .error _ => false
+#guard match applyLimitedOperation 8192 (.multiply 2) with
+  | .ok value => value == 8192
+  | .error _ => false
+#guard match applyLimitedOperation 999 (.append 9) with
+  | .ok value => value == 9999
+  | .error _ => false
+#guard match applyLimitedOperation 9999 (.append 9) with
+  | .ok value => value == 9999
+  | .error _ => false
+#guard match applyLimitedOperation 9999 .octal with
+  | .ok value => value == 9999
+  | .error _ => false
+#guard match runLimitedSequence [.append 8192, .multiply 2, .backspace] with
+  | .ok value => value == 819
+  | .error _ => false
+#guard match applyLimitedOperation 8192 (.divide 0) with
+  | .error message => message == "Cannot divide the microwave display by zero."
+  | .ok _ => false
+
 /-- Sum distinct values reachable with at most three button presses. -/
 def sumReachable (buttons : OperationList) : Except String Nat := do
   let values ← (generateSequences buttons).mapM runSequence

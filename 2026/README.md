@@ -22,7 +22,7 @@ The executable reads `Aoc2026/day1.txt`, `Aoc2026/day2.txt`,
 prints both Day 1 scores, the original and rearranged Day 2 distances, the
 Day 3 square counts, and the Day 4 instruction totals for separate barcodes
 and for the combined barcode, and the Day 5 sum of distinct numbers reachable
-with at most three button presses.
+with at most three button presses and with unlimited presses on a four-digit display.
 Day 1 expects one non-negative integer ID per line; blank lines are ignored.
 Invalid IDs, fewer than three distinct IDs, or invalid Day 2 waypoint letters
 are errors. Day 3 expects equally wide rows of `#` and `.` characters; invalid
