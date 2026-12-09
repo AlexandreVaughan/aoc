@@ -67,7 +67,23 @@ def main : IO UInt32 := do
                         return 1
                       | .ok limitedTotal =>
                         IO.println s!"Day 5 four-digit reachable sum: {limitedTotal}"
-                        return 0
+                        let day6Path : System.FilePath := System.FilePath.mk "Aoc2026" / "day6.txt"
+                        let day6Input ← IO.FS.readFile day6Path
+                        match Aoc2026.Day06.parseGraph day6Input with
+                        | .error message =>
+                          IO.eprintln s!"Day 6: {message}"
+                          return 1
+                        | .ok graph =>
+                          match graph.findCenter with
+                          | .error message =>
+                            IO.eprintln s!"Day 6: {message}"
+                            return 1
+                          | .ok none =>
+                            IO.eprintln "Day 6: The graph has no lights."
+                            return 1
+                          | .ok (some center) =>
+                            IO.println s!"Day 6 center: {center}"
+                            return 0
                 | none =>
                   IO.eprintln "Day 4: Could not find a sequence for the combined barcode."
                   return 1
