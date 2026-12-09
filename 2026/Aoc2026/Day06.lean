@@ -99,6 +99,44 @@ private def Graph.isCorner (graph : Graph) (id : Nat) : Bool :=
   | none => false
   | some neighbors => neighbors.length = 2
 
+example (x : Option Nat) (h : x = none) :
+    (match x with
+     | none => 0
+     | some _ => 1) = 0 := by
+  rw [h]
+
+theorem missingNode_notCorner (graph : Graph) (id : Nat)
+    (missing : graph.findNode id =none) : graph.isCorner id = false := by
+  unfold Graph.isCorner
+  rw [missing]
+
+theorem twoNeighbors_isCorner (graph : Graph) (id a b : Nat)
+    (found : graph.findNode id = some [a, b]) :
+    graph.isCorner id = true := by
+  unfold Graph.isCorner
+  rw [found]
+  rfl
+
+theorem lengthTwo_isCorner (graph : Graph) (id : Nat)
+    (neighbors : List Nat)
+    (found : graph.findNode id = some neighbors)
+    (two : neighbors.length = 2) :
+    graph.isCorner id = true := by
+  unfold Graph.isCorner
+  rw [found]
+  change decide (neighbors.length = 2) = true
+  rw [two]
+  rfl
+
+theorem twoNeighbors_isCorner_again (graph : Graph) (id a b : Nat)
+    (found : graph.findNode id = some [a, b]) :
+    graph.isCorner id = true := by
+  apply lengthTwo_isCorner
+  rw [found]
+  rfl
+
+
+
 def Graph.findFirstCorner (graph : Graph) : Option Nat :=
   graph.keys.find? (fun id => graph.isCorner id)
 
