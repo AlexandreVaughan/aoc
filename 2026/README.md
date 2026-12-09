@@ -23,7 +23,7 @@ prints both Day 1 scores, the original and rearranged Day 2 distances, the
 Day 3 square counts, and the Day 4 instruction totals for separate barcodes
 and for the combined barcode, and the Day 5 sum of distinct numbers reachable
 with at most three button presses and with unlimited presses on a four-digit display,
-followed by the Day 6 center light ID.
+followed by the Day 6 center light ID and the oriented coordinates of light 2026.
 Day 1 expects one non-negative integer ID per line; blank lines are ignored.
 Invalid IDs, fewer than three distinct IDs, or invalid Day 2 waypoint letters
 are errors. Day 3 expects equally wide rows of `#` and `.` characters; invalid
@@ -35,7 +35,8 @@ Day 5 expects whitespace-separated buttons such as `[9]`, `[*9]`, `[/2]`,
 `[1->9]`, `[oct]`, and `[bksp]`. Invalid buttons and division by zero are errors.
 Day 6 expects lines such as `5-7,6,2` describing undirected connections between
 non-negative light IDs. Blank lines are ignored; malformed lines and an empty
-graph are errors. The center search assumes a connected graph.
+graph are errors. The center search assumes a connected graph; the coordinate
+search assumes a connected square grid and uses the puzzle's three known positions.
 
 `lake build` also checks the examples and proofs in the imported modules; a
 failed `#guard` or proof fails the build.

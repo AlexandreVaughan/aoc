@@ -1,5 +1,20 @@
 import Aoc2026
 
+def orientedCoordinates (graph : Aoc2026.Day06.Graph)
+    (anchors : List (Nat × (Int × Int))) (target : Nat) : Except String (Int × Int) := do
+  let some corner := graph.findFirstCorner | throw "No corner found."
+  let positions ← graph.coordinatesFrom corner
+  let transformation ← Aoc2026.Day06.findTransformation positions anchors
+  let some point := positions.get? target | throw s!"Light {target} has no coordinates."
+  pure (transformation.apply point)
+
+#guard match Aoc2026.Day06.parseGraph "7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3" with
+  | .error _ => false
+  | .ok graph =>
+    match orientedCoordinates graph [(1, (11, 20)), (2, (10, 22)), (3, (12, 20))] 7 with
+    | .ok coordinates => coordinates == (12, 22)
+    | .error _ => false
+
 def main : IO UInt32 := do
   let path : System.FilePath := System.FilePath.mk "Aoc2026" / "day1.txt"
   let input ← IO.FS.readFile path
@@ -83,7 +98,14 @@ def main : IO UInt32 := do
                             return 1
                           | .ok (some center) =>
                             IO.println s!"Day 6 center: {center}"
-                            return 0
+                            match orientedCoordinates graph
+                                [(1, (47, 30)), (2, (29, 59)), (3, (56, 35))] 2026 with
+                            | .error message =>
+                              IO.eprintln s!"Day 6 part 2: {message}"
+                              return 1
+                            | .ok (x, y) =>
+                              IO.println s!"Day 6 light 2026 coordinates: {x},{y}"
+                              return 0
                 | none =>
                   IO.eprintln "Day 4: Could not find a sequence for the combined barcode."
                   return 1

@@ -5,8 +5,15 @@ namespace Aoc2026.Day06
 /-- In an undirected graph, each connection should appear at both endpoints. -/
 abbrev Graph := Std.HashMap Nat (List Nat)
 
+/-- Coordinates in the temporary grid, measured from a chosen corner. -/
+abbrev Coordinates := Nat × Nat
+
+/-- A placement associates each light ID with its temporary coordinates. -/
+abbrev Positions := Std.HashMap Nat Coordinates
+
 def Graph.findNode (graph : Graph) (id : Nat) : Option (List Nat) :=
   graph.get? id
+
 
 /-- Add one direction of an edge, creating the node if necessary. -/
 private def Graph.addDirectedEdge (graph : Graph) (id neighbor : Nat) : Graph :=
@@ -87,6 +94,99 @@ def Graph.findCenter (graph : Graph) : Except String (Option Nat) := do
       else pure best) none
   pure (best.map Prod.fst)
 
+private def Graph.isCorner (graph : Graph) (id : Nat) : Bool :=
+  match graph.findNode id with
+  | none => false
+  | some neighbors => neighbors.length = 2
+
+def Graph.findFirstCorner (graph : Graph) : Option Nat :=
+  graph.keys.find? (fun id => graph.isCorner id)
+
+/-- Assign temporary coordinates from a corner of a connected square grid.
+    Either adjacent corner may become the x-axis; the placement is unoriented.
+    For a grid of side length L, if d is the distance from the origin and dx
+    is the distance from the x-axis corner:
+        d  = x + y
+        dx = (L - x) + y
+        x  = (d - dx + L) / 2
+    The same idea gives y. Either adjacent corner can become the x-axis,
+    so the placement is still unoriented.
+    -/
+def Graph.coordinatesFrom (graph : Graph) (origin : Nat) : Except String Positions := do
+  if !graph.isCorner origin then
+    throw s!"Light {origin} is not a corner."
+  let fromOrigin ← graph.distancesFrom origin
+  if fromOrigin.size != graph.size then
+    throw "The graph is not connected."
+  let diameter := fromOrigin.fold (fun largest _ distance => max largest distance) 0
+  if diameter == 0 || diameter % 2 != 0 then
+    throw "The graph does not have the expected square-grid distances."
+  let side := diameter / 2
+  let adjacentCorners := graph.keys.filter fun id =>
+    graph.isCorner id && fromOrigin.get? id == some side
+  match adjacentCorners with
+  | [xCorner, yCorner] =>
+    let fromX ← graph.distancesFrom xCorner
+    let fromY ← graph.distancesFrom yCorner
+    fromOrigin.foldM (fun (positions : Positions) id distance => do
+      let some dx := fromX.get? id | throw s!"Light {id} is unreachable from the x corner."
+      let some dy := fromY.get? id | throw s!"Light {id} is unreachable from the y corner."
+      -- For an origin distance d, d - dx + side = 2*x (and similarly for y).
+      if distance + side < dx || distance + side < dy then
+        throw s!"Invalid corner distances for light {id}."
+      let twiceX := distance + side - dx
+      let twiceY := distance + side - dy
+      if twiceX % 2 != 0 || twiceY % 2 != 0 ||
+          twiceX > 2 * side || twiceY > 2 * side then
+        throw s!"Invalid corner distances for light {id}."
+      pure (positions.insert id (twiceX / 2, twiceY / 2))) Std.HashMap.emptyWithCapacity
+  | _ => throw "Expected two corners adjacent to the origin corner."
+
+/-- The transformed x- and y-axis directions and the translation. -/
+structure Transformation where
+  xAxis : Int × Int
+  yAxis : Int × Int
+  translation : Int × Int
+  deriving BEq, Repr
+
+/-- Rotate or reflect a temporary coordinate, then translate it. -/
+def Transformation.apply (transformation : Transformation) (point : Coordinates) : Int × Int :=
+  let (x, y) := point
+  let (xx, xy) := transformation.xAxis
+  let (yx, yy) := transformation.yAxis
+  let (tx, ty) := transformation.translation
+  ((x : Int) * xx + (y : Int) * yx + tx,
+   (x : Int) * xy + (y : Int) * yy + ty)
+
+-- Each pair describes where the temporary x- and y-axis unit vectors point.
+private def orientations : List ((Int × Int) × (Int × Int)) :=
+  [((1, 0), (0, 1)), ((0, 1), (-1, 0)),
+   ((-1, 0), (0, -1)), ((0, -1), (1, 0)),
+   ((-1, 0), (0, 1)), ((1, 0), (0, -1)),
+   ((0, 1), (1, 0)), ((0, -1), (-1, 0))]
+
+/-- Find the unique orientation and translation matching the known light positions. -/
+def findTransformation (positions : Positions) (anchors : List (Nat × (Int × Int))) :
+    Except String Transformation := do
+  let known ← anchors.mapM fun (id, actual) => do
+    let some temporary := positions.get? id | throw s!"Light {id} has no temporary coordinates."
+    pure (temporary, actual)
+  match known with
+  | [] => throw "At least one known light position is required."
+  | (first, target) :: _ =>
+    let candidates := orientations.filterMap fun (xAxis, yAxis) =>
+      let orientation : Transformation := ⟨xAxis, yAxis, (0, 0)⟩
+      let (x, y) := orientation.apply first
+      let translation := (target.1 - x, target.2 - y)
+      let transformation : Transformation := ⟨xAxis, yAxis, translation⟩
+      if known.all (fun (temporary, actual) => transformation.apply temporary == actual) then
+        some transformation
+      else none
+    match candidates with
+    | [transformation] => pure transformation
+    | [] => throw "No transformation matches the known light positions."
+    | _ => throw "The known light positions do not determine a unique transformation."
+
 private def exampleGraph : Graph :=
   (Std.HashMap.emptyWithCapacity.insert 7 [8]).insert 8 [7]
 
@@ -108,6 +208,67 @@ private def gridExample : Graph :=
   let edges := [(4, 9), (9, 2), (1, 6), (6, 5), (3, 8), (8, 7),
     (4, 1), (1, 3), (9, 6), (6, 8), (2, 5), (5, 7)]
   edges.foldl (fun graph (a, b) => graph.addConnection a b) Std.HashMap.emptyWithCapacity
+
+#guard match gridExample.coordinatesFrom 4 with
+  | .error _ => false
+  | .ok positions =>
+    match findTransformation positions [(1, (11, 20)), (2, (10, 22)), (3, (12, 20))] with
+    | .error _ => false
+    | .ok transformation =>
+      match positions.get? 7 with
+      | some point => transformation.apply point == (12, 22)
+      | none => false
+
+private def orientationTestPositions : Positions :=
+  ((Std.HashMap.emptyWithCapacity.insert 1 (0, 0)).insert 2 (1, 0)).insert 3 (0, 1)
+
+#guard orientations.all fun (xAxis, yAxis) =>
+  let expected : Transformation := ⟨xAxis, yAxis, (-7, 12)⟩
+  let anchors := [(1, expected.apply (0, 0)), (2, expected.apply (1, 0)),
+    (3, expected.apply (0, 1))]
+  match findTransformation orientationTestPositions anchors with
+  | .ok result => result == expected
+  | .error _ => false
+#guard match findTransformation orientationTestPositions [(4, (0, 0))] with
+  | .error _ => true
+  | .ok _ => false
+#guard match findTransformation orientationTestPositions [(1, (0, 0))] with
+  | .error _ => true
+  | .ok _ => false
+#guard match findTransformation orientationTestPositions
+    [(1, (0, 0)), (2, (5, 0)), (3, (0, 1))] with
+  | .error _ => true
+  | .ok _ => false
+
+#guard gridExample.isCorner 4 == true
+#guard gridExample.isCorner 9 == false
+#guard gridExample.isCorner 7 == true
+#guard match gridExample.findFirstCorner with
+  | some id => gridExample.isCorner id
+  | none => false
+
+#guard match gridExample.coordinatesFrom 4 with
+  | .ok positions =>
+    positions.size == 9 && positions.get? 4 == some (0, 0) &&
+      positions.get? 6 == some (1, 1) && positions.get? 7 == some (2, 2) &&
+      ((positions.get? 2 == some (2, 0) && positions.get? 3 == some (0, 2) &&
+        positions.get? 9 == some (1, 0) && positions.get? 1 == some (0, 1) &&
+        positions.get? 5 == some (2, 1) && positions.get? 8 == some (1, 2)) ||
+       (positions.get? 2 == some (0, 2) && positions.get? 3 == some (2, 0) &&
+        positions.get? 9 == some (0, 1) && positions.get? 1 == some (1, 0) &&
+        positions.get? 5 == some (1, 2) && positions.get? 8 == some (2, 1)))
+  | .error _ => false
+#guard match gridExample.findFirstCorner with
+  | some corner => match gridExample.coordinatesFrom corner with
+    | .ok positions => positions.get? corner == some (0, 0)
+    | .error _ => false
+  | none => false
+#guard match gridExample.coordinatesFrom 6 with
+  | .error _ => true
+  | .ok _ => false
+#guard match Graph.coordinatesFrom (gridExample.insert 10 []) 4 with
+  | .error _ => true
+  | .ok _ => false
 
 #guard match parseGraph "7-8\r\n6-9,8\r\n1-4,6\r\n5-7,6,2\r\n9-2,4\r\n3-1\r\n8-3\r\n" with
   | .ok graph =>
