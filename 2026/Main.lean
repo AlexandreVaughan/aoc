@@ -118,14 +118,20 @@ def main : IO UInt32 := do
                                   return 1
                                 | .ok (locations, unresolved) =>
                                   if !unresolved.isEmpty then
-                                    IO.eprintln s!"Day 7: {unresolved.length} instruction(s) unresolved."
+                                    IO.eprintln s!"Day 7: {unresolved.length} instruction(s) unresolved by direct inference."
                                   match locations.get? "SHOVEL" with
                                   | none =>
                                     IO.eprintln "Day 7: SHOVEL could not be resolved."
                                     return 1
                                   | some point =>
                                     IO.println s!"Day 7 shovel: {point.x},{point.y}"
-                                    return 0
+                                    match Aoc2026.Day07.solveLocation instructions "X" with
+                                    | .error message =>
+                                      IO.eprintln s!"Day 7 part 2: {message}"
+                                      return 1
+                                    | .ok target =>
+                                      IO.println s!"Day 7 X: {target.x},{target.y}"
+                                      return 0
                 | none =>
                   IO.eprintln "Day 4: Could not find a sequence for the combined barcode."
                   return 1

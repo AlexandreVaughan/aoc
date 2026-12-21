@@ -24,7 +24,7 @@ Day 3 square counts, and the Day 4 instruction totals for separate barcodes
 and for the combined barcode, and the Day 5 sum of distinct numbers reachable
 with at most three button presses and with unlimited presses on a four-digit display,
 followed by the Day 6 center light ID and the oriented coordinates of light 2026,
-and the Day 7 shovel coordinates.
+and the Day 7 shovel and X coordinates.
 Day 1 expects one non-negative integer ID per line; blank lines are ignored.
 Invalid IDs, fewer than three distinct IDs, or invalid Day 2 waypoint letters
 are errors. Day 3 expects equally wide rows of `#` and `.` characters; invalid
@@ -39,8 +39,13 @@ non-negative light IDs. Blank lines are ignored; malformed lines and an empty
 graph are errors. The center search assumes a connected graph; the coordinate
 search assumes a connected square grid and uses the puzzle's three known positions.
 Day 7 expects one location instruction per line; blank lines are ignored.
-Malformed instructions and conflicting coordinates are errors. Unresolved
-instructions are reported; the program fails if the shovel cannot be resolved.
+Relative instructions can be resolved in either direction, and a midpoint
+instruction can resolve either endpoint from the midpoint and the other endpoint.
+Malformed instructions and conflicting coordinates are errors. Instructions
+unresolved by direct inference are reported; the program fails if the shovel
+cannot be resolved.
+For X, the program combines the location equations exactly and reports an error
+if the coordinates are inconsistent or not uniquely determined.
 
 `lake build` also checks the examples and proofs in the imported modules; a
 failed `#guard` or proof fails the build.
