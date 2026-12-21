@@ -105,7 +105,27 @@ def main : IO UInt32 := do
                               return 1
                             | .ok (x, y) =>
                               IO.println s!"Day 6 light 2026 coordinates: {x},{y}"
-                              return 0
+                              let day7Path : System.FilePath := System.FilePath.mk "Aoc2026" / "day7.txt"
+                              let day7Input ← IO.FS.readFile day7Path
+                              match Aoc2026.Day07.parseInstructions day7Input with
+                              | .error message =>
+                                IO.eprintln s!"Day 7: {message}"
+                                return 1
+                              | .ok instructions =>
+                                match Aoc2026.Day07.resolveInstructions instructions with
+                                | .error message =>
+                                  IO.eprintln s!"Day 7: {message}"
+                                  return 1
+                                | .ok (locations, unresolved) =>
+                                  if !unresolved.isEmpty then
+                                    IO.eprintln s!"Day 7: {unresolved.length} instruction(s) unresolved."
+                                  match locations.get? "SHOVEL" with
+                                  | none =>
+                                    IO.eprintln "Day 7: SHOVEL could not be resolved."
+                                    return 1
+                                  | some point =>
+                                    IO.println s!"Day 7 shovel: {point.x},{point.y}"
+                                    return 0
                 | none =>
                   IO.eprintln "Day 4: Could not find a sequence for the combined barcode."
                   return 1
