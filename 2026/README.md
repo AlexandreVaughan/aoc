@@ -24,7 +24,8 @@ Day 3 square counts, and the Day 4 instruction totals for separate barcodes
 and for the combined barcode, and the Day 5 sum of distinct numbers reachable
 with at most three button presses and with unlimited presses on a four-digit display,
 followed by the Day 6 center light ID and the oriented coordinates of light 2026,
-and the Day 7 shovel and X coordinates.
+the Day 7 shovel and X coordinates, and the Day 8 password. Day 8 uses the
+puzzle parameters embedded in `Main.lean`.
 Day 1 expects one non-negative integer ID per line; blank lines are ignored.
 Invalid IDs, fewer than three distinct IDs, or invalid Day 2 waypoint letters
 are errors. Day 3 expects equally wide rows of `#` and `.` characters; invalid

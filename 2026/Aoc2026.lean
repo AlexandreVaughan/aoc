@@ -6,3 +6,4 @@ import Aoc2026.Day04
 import Aoc2026.Day05
 import Aoc2026.Day06
 import Aoc2026.Day07
+import Aoc2026.Day08
