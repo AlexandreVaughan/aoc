@@ -8,6 +8,9 @@ structure Parameters where
   passwordLength : Nat
   deriving Repr
 
+
+
+
 /-- Find the step that created a one-based position; step 0 is the seed. -/
 def stepForPosition (seedLength position : Nat) : Except String Nat :=
   if seedLength == 0 then
@@ -30,6 +33,26 @@ def stepForPosition (seedLength position : Nat) : Except String Nat :=
       .ok (candidate + 1)
     else
       .ok candidate
+
+theorem seedPosition_isStepZero (seedLength position : Nat)
+    (seedNonempty : seedLength ≠ 0)
+    (positionPositive : position ≠ 0)
+    (insideSeed : position ≤ seedLength) :
+    stepForPosition seedLength position = .ok 0 := by
+  have testFalse : ¬ (seedLength == 0) = true := by
+    intro testTrue
+    have seedIsZero : seedLength = 0 := beq_iff_eq.mp testTrue
+    exact seedNonempty seedIsZero
+  unfold stepForPosition
+  rw [ite_eq_right testFalse]
+  have positionTestFalse : ¬ (position == 0) = true := by
+    intro testTrue
+    have positionIsZero : position = 0 := beq_iff_eq.mp testTrue
+    exact positionPositive positionIsZero
+  rw [ite_eq_right positionTestFalse]
+  rw [ite_eq_left insideSeed]
+
+
 
 #guard match stepForPosition 5 5 with | .ok step => step == 0 | .error _ => false
 #guard match stepForPosition 5 6 with | .ok step => step == 1 | .error _ => false
@@ -56,6 +79,7 @@ def sourcePosition (seedLength position : Nat) : Except String (Option Nat) := d
     let offset := position - previousLength - 1
     -- Step n copies positions n through 2*n - 1, in reverse order.
     pure (some (2 * step - 1 - offset))
+
 
 #guard match sourcePosition 5 12 with | .ok result => result == some 7 | .error _ => false
 #guard match sourcePosition 5 15 with | .ok result => result == some 4 | .error _ => false
