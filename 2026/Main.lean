@@ -137,7 +137,13 @@ def main : IO UInt32 := do
                                         return 1
                                       | .ok password =>
                                         IO.println s!"Day 8 password: {password}"
-                                        return 0
+                                        match Aoc2026.Day08.getPassword "tgvndjps" (100000000000000 + 1404) 16 with
+                                        | .error message =>
+                                          IO.eprintln s!"Day 8 part 2: {message}"
+                                          return 1
+                                        | .ok actualPassword =>
+                                          IO.println s!"Day 8 part 2 password: {actualPassword}"
+                                          return 0
                 | none =>
                   IO.eprintln "Day 4: Could not find a sequence for the combined barcode."
                   return 1

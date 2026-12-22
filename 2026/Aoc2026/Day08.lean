@@ -104,6 +104,9 @@ def getPassword (seed : String) (start length : Nat) : Except String String := d
 #guard match getPassword "abcde" 60 8 with
   | .ok password => password == "dceacbed"
   | .error _ => false
+#guard match getPassword "abcde" (100000000000000 + 60) 8 with
+  | .ok password => password == "edebcaac"
+  | .error _ => false
 #guard match getPassword "abcde" 4 4 with
   | .ok password => password == "deac"
   | .error _ => false
